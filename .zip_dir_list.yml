@@ -1,0 +1,15 @@
+# ---------------------------------------------------------------------
+# CS 6320 - Project 5: Scene Recognition with Deep Learning
+# Files packaged by zip_submission.py
+# ---------------------------------------------------------------------
+
+required_directories:
+  - proj5_code        # your code and the run notebook
+
+required_files:
+  - README.md
+
+optional_directories:
+  - additional_data
+
+optional_files: []

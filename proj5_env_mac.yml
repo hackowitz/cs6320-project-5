@@ -1,0 +1,21 @@
+name: proj5
+channels:
+  - pytorch
+  - conda-forge
+dependencies:
+  - python=3.10
+  - jupyter
+  - matplotlib
+  - numpy
+  - pillow
+  - pytest
+  - pyyaml
+  - scikit-learn
+  - pytorch::pytorch
+  - pytorch::torchvision
+  - pytorch::cpuonly
+  - pip
+  - pip:
+      # Part 4 only: the frozen object detector. Weights ship with the project,
+      # so this installs the loader, not the model.
+      - ultralytics==8.4.216
