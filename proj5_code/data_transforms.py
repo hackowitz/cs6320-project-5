@@ -22,7 +22,7 @@ def get_fundamental_transforms(
     - fundamental_transforms: transforms.Compose with the fundamental transforms
     '''
     return transforms.Compose([
-        transforms.Resize(inp_size,
+        transforms.Resize(inp_size),
         transforms.PILToTensor(),
         transforms.ConvertImageDtype(torch.float),
         transforms.Normalize(mean=pixel_mean, std=pixel_std),
