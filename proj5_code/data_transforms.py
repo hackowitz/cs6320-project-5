@@ -8,9 +8,11 @@ import torchvision.transforms as transforms
 from typing import Tuple
 
 
-def get_fundamental_transforms(inp_size: Tuple[int, int],
-                               pixel_mean: np.array,
-                               pixel_std: np.array) -> transforms.Compose:
+def get_fundamental_transforms(
+        inp_size: Tuple[int, int],
+        pixel_mean: np.array,
+        pixel_std: np.array,
+) -> transforms.Compose:
   '''
   Returns the core transforms needed to feed the images to our model
 
@@ -21,7 +23,6 @@ def get_fundamental_transforms(inp_size: Tuple[int, int],
   Returns:
   - fundamental_transforms: transforms.Compose with the fundamental transforms
   '''
-
   fundamental_transforms = None
 
   #############################################################################
