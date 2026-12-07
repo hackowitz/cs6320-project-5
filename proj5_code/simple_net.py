@@ -23,10 +23,10 @@ class SimpleNet(nn.Module):
     self.cnn_layers = nn.Sequential(
         nn.Conv2d(1, c:=10, (5, 5)),  # 10*60*60
         nn.ReLU(),
-        nn.MaxPool2d(3),              # 10*20*20
+        nn.MaxPool2d((3, 3)),         # 10*20*20
         nn.Conv2d(c, c:=20, (5, 5)),  # 20*16*16
         nn.ReLU(),
-        nn.MaxPool2d(3),              # 20*5*5
+        nn.MaxPool2d((3, 3)),         # 20*5*5
     )
     # 20*5*5 == 500
     self.fc_layers = nn.Sequential(
