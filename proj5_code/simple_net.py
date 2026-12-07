@@ -19,37 +19,29 @@ class SimpleNet(nn.Module):
     '''
     super().__init__()
 
-    self.cnn_layers = nn.Sequential()
-    self.fc_layers = nn.Sequential()
-    self.loss_criterion = None
-
-    ###########################################################################
-    # Student code begin
-    ###########################################################################
-
-    raise NotImplementedError('__init__ not implemented')
-
-    ###########################################################################
-    # Student code end
-    ###########################################################################
+    # 1*64*64
+    self.cnn_layers = nn.Sequential(
+        nn.Conv2d(1, c:=10, (5, 5)),  # 10*60*60
+        nn.ReLU(),
+        nn.MaxPool2d(3),              # 10*20*20
+        nn.Conv2d(c, c:=20, (5, 5)),  # 20*16*16
+        nn.ReLU(),
+        nn.MaxPool2d(3),              # 20*5*5
+    )
+    # 20*5*5 == 500
+    self.fc_layers = nn.Sequential(
+        nn.Linear(c*5*5, c:= 100),    # 500->100
+        nn.ReLU(),
+        nn.Linear(c, c := 15),        # 100->15 (n classes)
+    )
+    self.loss_criterion = nn.CrossEntropyLoss()
 
   def forward(self, x: torch.tensor) -> torch.tensor:
-    '''
-    Perform the forward pass with the net
+    """Perform a forward pass with the net
 
     Args:
     -   x: the input image [Dim: (N,C,H,W)]
     Returns:
     -   y: the output (raw scores) of the net [Dim: (N,15)]
-    '''
-    model_output = None
-    ###########################################################################
-    # Student code begin
-    ###########################################################################
-
-    raise NotImplementedError('forward not implemented')
-
-    ###########################################################################
-    # Student code end
-    ###########################################################################
-    return model_output
+    """
+    return self.fc_layers(self.cnn_layers(x).flatten(1))
