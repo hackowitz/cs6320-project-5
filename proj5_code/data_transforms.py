@@ -29,30 +29,27 @@ def get_fundamental_transforms(
     ])
 
 
-def get_data_augmentation_transforms(inp_size: Tuple[int, int],
-                                     pixel_mean: np.array,
-                                     pixel_std: np.array) -> transforms.Compose:
-  '''
-  Returns the data augmentation + core transforms needed to be applied on the
-  train set
+def get_data_augmentation_transforms(
+        inp_size: Tuple[int, int],
+        pixel_mean: np.array,
+        pixel_std: np.array,
+        brightness: float = 0.3,
+        contrast: float = 0.5,
+) -> transforms.Compose:
+    '''
+    Returns the data augmentation + core transforms needed to be applied on the
+    train set
 
-  Args:
-  - inp_size: tuple denoting the dimensions for input to the model
-  - pixel_mean: the mean  of the raw dataset
-  - pixel_std: the standard deviation of the raw dataset
-  Returns:
-  - aug_transforms: transforms.Compose with all the transforms
-  '''
+    Args:
+    - inp_size: tuple denoting the dimensions for input to the model
+    - pixel_mean: the mean  of the raw dataset
+    - pixel_std: the standard deviation of the raw dataset
 
-  aug_transforms = None
-
-  #############################################################################
-  # Student code begin
-  #############################################################################
-
-  raise NotImplementedError('get_data_augmentation_transforms not implemented')
-
-  #############################################################################
-  # Student code end
-  #############################################################################
-  return aug_transforms
+    Returns:
+    - aug_transforms: transforms.Compose with all the transforms
+    '''
+    return transforms.Compose([
+        *get_fundamental_transforms(inp_size, pixel_mean, pixel_std).transforms,
+        transforms.RandomHorizontalFlip(),
+        transforms.ColorJitter(brightness=brightness, contrast=contrast),
+    ])

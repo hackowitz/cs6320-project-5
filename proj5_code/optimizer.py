@@ -19,23 +19,17 @@ def get_optimizer(model: torch.nn.Module, config: dict) -> torch.optim.Optimizer
   Returns:
   - optimizer: the optimizer
   '''
-
-  optimizer = None
-
   optimizer_type = config.get("optimizer_type", "sgd")
   learning_rate = config.get("lr", 1e-20)
   weight_decay = config.get("weight_decay", 1e-3)
   momentum = config.get("momentum",0.5)
 
   if optimizer_type == 'sgd':
-    optimizer= torch.optim.SGD(model.parameters(), lr=learning_rate, weight_decay=weight_decay, momentum=momentum)
-  elif optimizer_type == 'adam':
-    optimizer= torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
-  elif optimizer_type == 'adamw':
-    optimizer= torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
-  elif optimizer_type == 'rms':
-    optimizer = torch.optim.RMSprop(model.parameters(), lr=learning_rate)
-  else:
-    pass
-
-  return optimizer
+    return torch.optim.SGD(model.parameters(), lr=learning_rate, weight_decay=weight_decay, momentum=momentum)
+  if optimizer_type == 'adam':
+    return torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
+  if optimizer_type == 'adamw':
+    return torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
+  if optimizer_type == 'rms':
+    return torch.optim.RMSprop(model.parameters(), lr=learning_rate)
+  return None
