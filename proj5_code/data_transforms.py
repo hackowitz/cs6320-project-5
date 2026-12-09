@@ -49,7 +49,10 @@ def get_data_augmentation_transforms(
     - aug_transforms: transforms.Compose with all the transforms
     '''
     return transforms.Compose([
-        *get_fundamental_transforms(inp_size, pixel_mean, pixel_std).transforms,
+        transforms.Resize(inp_size),
         transforms.RandomHorizontalFlip(),
-        transforms.ColorJitter(brightness=brightness, contrast=contrast),
+        transforms.ColorJitter(brightness=0.3, contrast=0.5),
+        transforms.PILToTensor(),
+        transforms.ConvertImageDtype(torch.float),
+        transforms.Normalize(mean=pixel_mean, std=pixel_std),
     ])

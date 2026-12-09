@@ -10,65 +10,53 @@ except ImportError:
 
 
 class MyAlexNet(nn.Module):
-  def __init__(self):
-    '''
-    Init function to define the layers and loss function.
 
-    Steps:
-    1. Load the pretrained AlexNet with torchvision's API. The import block above sets
-       _NEW_API depending on which torchvision you have; use it to pick the right
-       keyword. The first call downloads about 240 MB and caches it.
-    2. Store the pretrained model's features, avgpool and classifier as cnn_layers,
-       avgpool and fc_layers. The unit tests look for those names.
-    3. Freeze every layer you are keeping: set requires_grad = False on both the weight
-       and the bias of each convolutional layer and of the first two linear layers.
-    4. Replace the final nn.Linear so that it outputs 15 scores instead of 1000. Do this
-       AFTER freezing: a newly constructed layer arrives with requires_grad=True, which
-       is what you want for the one layer you are training.
-    5. Set loss_criterion as in SimpleNet.
+    def __init__(self):
+        '''
+        Init function to define the layers and loss function.
 
-    Sanity check: sum(p.numel() for p in self.parameters() if p.requires_grad) should be
-    about 61,000, not 61,000,000.
-    '''
-    super().__init__()
+        Steps:
+        1. Load the pretrained AlexNet with torchvision's API. The import block above sets
+           _NEW_API depending on which torchvision you have; use it to pick the right
+           keyword. The first call downloads about 240 MB and caches it.
+        2. Store the pretrained model's features, avgpool and classifier as cnn_layers,
+           avgpool and fc_layers. The unit tests look for those names.
+        3. Freeze every layer you are keeping: set requires_grad = False on both the weight
+           and the bias of each convolutional layer and of the first two linear layers.
+        4. Replace the final nn.Linear so that it outputs 15 scores instead of 1000. Do this
+           AFTER freezing: a newly constructed layer arrives with requires_grad=True, which
+           is what you want for the one layer you are training.
+        5. Set loss_criterion as in SimpleNet.
 
-    self.cnn_layers = nn.Sequential()
-    self.avgpool = None
-    self.fc_layers = nn.Sequential()
-    self.loss_criterion = None
+        Sanity check: sum(p.numel() for p in self.parameters() if p.requires_grad) should be
+        about 61,000, not 61,000,000.
+        '''
+        super().__init__()
+        if _NEW_API:
+            net = alexnet(weights=AlexNet_Weights.IMAGENET1K_V1)
+        else:
+            net = alexnet(pretrained=True)
+        self.cnn_layers = net.features
+        self.avgpool = net.avgpool
+        self.fc_layers = net.classifier
+        # freeze all kept params
+        for param in self.parameters():
+            param.requires_grad = False
+        # replace last layer with trainable params for our number of classes
+        self.fc_layers[-1] = nn.Linear(self.fc_layers[-1].in_features, 15)
+        self.loss_criterion = nn.CrossEntropyLoss()
 
-    ###########################################################################
-    # Student code begin
-    ###########################################################################
+    def forward(self, x: torch.tensor) -> torch.tensor:
+        '''
+        Perform the forward pass with the net
 
-    raise NotImplementedError('__init__ not implemented')
+        Same three steps as SimpleNet -- convolutions, flatten, fully connected -- with
+        the avgpool in between. Use torch.flatten(x, 1) rather than a hard-coded size.
 
-    ###########################################################################
-    # Student code end
-    ###########################################################################
-
-  def forward(self, x: torch.tensor) -> torch.tensor:
-    '''
-    Perform the forward pass with the net
-
-    Same three steps as SimpleNet -- convolutions, flatten, fully connected -- with
-    the avgpool in between. Use torch.flatten(x, 1) rather than a hard-coded size.
-
-    Args:
-    -   x: the input image [Dim: (N,1,224,224)]
-    Returns:
-    -   y: the output (raw scores) of the net [Dim: (N,15)]
-    '''
-
-    model_output = None
-    x = x.repeat(1, 3, 1, 1)  # AlexNet was trained on colour, so repeat the gray channel
-
-    ###########################################################################
-    # Student code begin
-    ###########################################################################
-    raise NotImplementedError('forward not implemented')
-
-    ###########################################################################
-    # Student code end
-    ###########################################################################
-    return model_output
+        Args:
+        -   x: the input image [Dim: (N,1,224,224)]
+        Returns:
+        -   y: the output (raw scores) of the net [Dim: (N,15)]
+        '''
+        x1 = self.cnn_layers(x.repeat(1, 3, 1, 1))
+        return self.fc_layers(self.avgpool(x1).flatten(1))
