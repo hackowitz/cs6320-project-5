@@ -18,77 +18,72 @@ NUM_DETECTOR_CLASSES = 80
 
 
 def iou(box_a, box_b) -> float:
-  '''Intersection over union of two axis-aligned boxes.
+    '''Intersection over union of two axis-aligned boxes.
 
-  Both boxes are given as [x1, y1, x2, y2] with x1 < x2 and y1 < y2, in pixels.
+    Both boxes are given as [x1, y1, x2, y2] with x1 < x2 and y1 < y2, in pixels.
 
-  IoU is the standard way of asking "are these two boxes talking about the same
-  thing?". It is the area the boxes share divided by the area they cover together,
-  so it is 1.0 for identical boxes, 0.0 for boxes that do not touch, and scale
-  invariant -- two big boxes overlapping half-and-half score the same as two small
-  ones doing the same.
+    IoU is the standard way of asking "are these two boxes talking about the same
+    thing?". It is the area the boxes share divided by the area they cover together,
+    so it is 1.0 for identical boxes, 0.0 for boxes that do not touch, and scale
+    invariant -- two big boxes overlapping half-and-half score the same as two small
+    ones doing the same.
 
-  Watch out for two things. Boxes that miss each other entirely give a negative
-  width or height if you subtract blindly, so clamp each at zero before
-  multiplying. And a degenerate box with zero area makes the union zero, so guard
-  the division.
+    Watch out for two things. Boxes that miss each other entirely give a negative
+    width or height if you subtract blindly, so clamp each at zero before
+    multiplying. And a degenerate box with zero area makes the union zero, so guard
+    the division.
 
-  Args:
-  -   box_a: array-like of 4 numbers, [x1, y1, x2, y2]
-  -   box_b: array-like of 4 numbers, [x1, y1, x2, y2]
-  Returns:
-  -   the IoU as a float in [0, 1]
-  '''
-  ############################################################################
-  # Student code begin
-  ############################################################################
-
-  raise NotImplementedError(
-      'object_evidence function not implemented')
-
-  ############################################################################
-  # Student code end
-  ############################################################################
+    Args:
+    -   box_a: array-like of 4 numbers, [x1, y1, x2, y2]
+    -   box_b: array-like of 4 numbers, [x1, y1, x2, y2]
+    Returns:
+    -   the IoU as a float in [0, 1]
+    '''
+    size_a = (box_a[2] - box_a[0]) * (box_a[3] - box_a[1])
+    size_b = (box_b[2] - box_b[0]) * (box_b[3] - box_b[1])
+    w = min(box_a[2], box_b[2]) - max(box_a[0], box_b[0])
+    h = min(box_a[3], box_b[3]) - max(box_a[1], box_b[1])
+    if w > 0 and h > 0:
+        intersection = w * h
+        union = size_a + size_b - intersection
+        return intersection / union
+    return 0
 
 
 def merge_duplicates(boxes, scores, labels, iou_threshold: float = 0.7):
-  '''Drop detections that sit on top of a higher-scoring detection of another class.
+    '''Drop detections that sit on top of a higher-scoring detection of another class.
 
-  The detector has already run non-maximum suppression *within* each class, so you
-  will not see two overlapping "chair" boxes. What it does not do is suppress
-  across classes, so a single object often comes back under two or three labels at
-  once -- the same armchair reported as chair, couch and bench. For counting
-  objects that is double counting, and it inflates whichever classes the detector
-  confuses.
+    The detector has already run non-maximum suppression *within* each class, so you
+    will not see two overlapping "chair" boxes. What it does not do is suppress
+    across classes, so a single object often comes back under two or three labels at
+    once -- the same armchair reported as chair, couch and bench. For counting
+    objects that is double counting, and it inflates whichever classes the detector
+    confuses.
 
-  Walk the detections from the highest score to the lowest. Keep a detection if it
-  does not overlap any already-kept detection by more than `iou_threshold`;
-  otherwise drop it. This is class-agnostic: the comparison ignores the labels.
+    Walk the detections from the highest score to the lowest. Keep a detection if it
+    does not overlap any already-kept detection by more than `iou_threshold`;
+    otherwise drop it. This is class-agnostic: the comparison ignores the labels.
 
-  Args:
-  -   boxes: (N, 4) array of [x1, y1, x2, y2]
-  -   scores: (N,) array of confidences
-  -   labels: (N,) integer array of class ids
-  -   iou_threshold: overlap above which the lower-scoring box is dropped
-  Returns:
-  -   keep: (M,) integer array of indices into the input arrays, in descending
+    Args:
+    -   boxes: (N, 4) array of [x1, y1, x2, y2]
+    -   scores: (N,) array of confidences
+    -   labels: (N,) integer array of class ids
+    -   iou_threshold: overlap above which the lower-scoring box is dropped
+    Returns:
+    -   keep: (M,) integer array of indices into the input arrays, in descending
       score order, with M <= N
-  '''
-  boxes = np.asarray(boxes, dtype=np.float64).reshape(-1, 4)
-  scores = np.asarray(scores, dtype=np.float64).reshape(-1)
-  labels = np.asarray(labels).reshape(-1)
-
-  ############################################################################
-  # Student code begin
-  ############################################################################
-
-  raise NotImplementedError(
-      'object_evidence function not implemented')
-
-  ############################################################################
-  # Student code end
-  ############################################################################
-
+    '''
+    boxes = np.asarray(boxes, dtype=np.float64).reshape(-1, 4)
+    scores = np.asarray(scores, dtype=np.float64).reshape(-1)
+    labels = np.asarray(labels).reshape(-1)
+    keep = []
+    for index in scores.argsort(descending=True):
+        for jndex in keep:
+            if iou(boxes[index], boxes[jndex]) > iou_threshold:
+                break
+        else:
+            keep.append(index)
+    return np.array(keep)
 
 def detections_to_feature(boxes, scores, labels, image_hw=None) -> np.ndarray:
   '''Summarize one image's detections as a fixed-length vector of class evidence.
